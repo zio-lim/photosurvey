@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사진으로 보는 일상</title>
+<script>
+// ▼▼▼ 여기만 바꾸세요: Apps Script 웹앱 주소 (배포 관리에 있는 …/exec 주소) ▼▼▼
+window.PS_API='https://script.google.com/macros/s/AKfycbxN1gAv2gcNy-JOD91nKlu3s3owTIHuuxgoga1iJHl8M60PWCJh9NgngWVp4C1A-MfKBg/exec';
+// ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+(function(){var q=new URLSearchParams(location.search);var l=q.get('lang');
+window.PS_LANG=['ko','en','ja','zh','es'].indexOf(l)>=0?l:'';try{if(!window.PS_LANG)window.PS_LANG=localStorage.getItem('ps_lang')||''}catch(e){}
+window.PS_SRC=String(q.get('src')||'').replace(/[^\w가-힣-]/g,'').slice(0,20);})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EFEFEA;--paper:#FAFAF7;--ink:#1E1E1E;--sub:#5F5F5A;--rule:#D6D6D0;--ac:#4E7196;--acbg:#E3EAF2;--risk:#B5552B;--riskbg:#F6E9E2}
+@media(prefers-color-scheme:dark){:root{--bg:#16181b;--paper:#1f2226;--ink:#ECEBE6;--sub:#A9A9A3;--rule:#34383d;--ac:#8FB0D3;--acbg:#24303d;--risk:#E08A63;--riskbg:#3a261d}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR','Hiragino Sans','PingFang SC','Noto Sans JP','Noto Sans SC',system-ui,sans-serif;word-break:keep-all;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 80px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0}
+h2{font-size:21px;line-height:1.3;margin:0 0 8px}h3{font-size:17px;margin:0}
+.small{font-size:14px;color:var(--sub)}.sub{color:var(--sub)}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:clamp(16px,2.4vw,24px)}
+.note{background:var(--acbg);border-radius:12px;padding:12px 16px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 18px;min-height:44px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn.warn{background:transparent;color:var(--risk);border-color:var(--risk)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;min-height:38px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--acbg);border-color:var(--ac);color:var(--ac);font-weight:700}
+.chip.skip[aria-pressed=true]{background:var(--riskbg);border-color:var(--risk);color:var(--risk)}
+.tab{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:8px 16px;min-height:44px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=text],select,textarea{width:100%;border:1px solid var(--rule);border-radius:10px;background:var(--paper);padding:10px 12px;min-height:44px;font-size:16px}
+textarea{min-height:100px;resize:vertical}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+label.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--ac)}
+.q{margin:16px 0 0}.q>p{margin:0 0 6px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.shot{position:relative;aspect-ratio:4/3;background:#E6E6E1;display:grid;place-items:center;border-bottom:1px solid var(--rule)}
+@media(prefers-color-scheme:dark){.shot{background:#2a2e33}}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .ph{color:var(--sub);font-size:14px;text-align:center;padding:12px}
+.shot .none{font-size:20px;font-weight:700;color:var(--sub)}
+.badge{position:absolute;left:10px;top:10px;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:2px 10px;font-size:13px}
+.badge.r{left:auto;right:10px}.badge.v{left:auto;right:10px;top:auto;bottom:10px}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.mnum{color:var(--ac);font-weight:700;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.tag{background:var(--acbg);color:var(--ac);border:0;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:500}
+.progress{height:8px;border-radius:99px;background:var(--rule);overflow:hidden}.progress i{display:block;height:100%;background:var(--ac);transition:width .4s}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.strip>.mini{scroll-snap-align:start;flex:0 0 150px}
+.mini{border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--paper);text-align:left;padding:0}
+.mini .shot{aspect-ratio:1}.mini p{margin:0;padding:6px 8px;font-size:13px;line-height:1.35}
+.person{padding:16px 0;border-top:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.bar{height:10px;background:var(--ac);border-radius:3px}
+.heat{display:inline-block;min-width:28px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:12px;z-index:5}
+.modal.on{display:flex}
+.mbox{background:var(--paper);border-radius:16px;width:min(940px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.mbox .pic{background:#111;display:grid;place-items:center;min-height:280px}.mbox .pic img{max-width:100%;max-height:80vh;object-fit:contain}
+.mbox .info{padding:20px;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}.toast.on{opacity:1}
+.empty{padding:40px 10px;text-align:center;color:var(--sub)}
+.hide{display:none!important}
+.rec{border:1px solid var(--ac);color:var(--ac);background:transparent;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:500}
+.rec.on{background:var(--risk);border-color:var(--risk);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.75}}@media(prefers-reduced-motion:reduce){.rec.on{animation:none}.progress i{transition:none}}
+audio{width:100%;height:40px}
+@media(max-width:700px){.mbox{grid-template-columns:1fr}}
+</style>
+<script>
+const ACC_I='image/'+'*',ACC_A='audio/'+'*'; // 주의: 슬래시+별표를 붙여 쓰면 구글이 주석으로 보고 코드를 지운다
+/* 미션: 키(k)는 저장용이라 바꾸지 않는다. 화면 번호(n)는 보여 주는 순서. */
+const MISSIONS=[
+ {n:1,k:'m1',t:'내 폰 첫 화면',h:'홈 화면 캡처. 알림 미리보기는 가려도 돼요.',b:'제일 자주 누르는 건 ___',req:1,f:'어제 이 중에 제일 오래 연 건? 거기서 보기만 해, 올리기도 해?'},
+ {n:2,k:'m2',t:'공부하거나 일하는 자리',h:'치우지 말고 평소 그대로.',b:'여기 옆에 꼭 있는 건 ___',req:1,f:'모르는 게 나오면 이 사진에서 제일 먼저 손이 가는 건?'},
+ {n:3,k:'m3',t:'요즘 시간 쏟는 것의 물건',h:'시간 가는 줄 모르고 하는 일에 쓰는 물건 하나. 겉모습만.',b:'이걸로 ___해',req:1,f:'이거 할 때 누가 옆에서 도와주면 좋겠어, 혼자가 좋아?'},
+ {n:4,k:'m4',t:'요즘 자주 쓰는 AI',h:'앱 아이콘이나 첫 화면만. 대화 내용은 찍지 않아도 돼요. 안 쓰면 “없어”.',b:'이건 주로 ___할 때 써',req:1,f:'이게 틀린 말을 하면 어떻게 알아? 주변 사람들은 뭐 써?'},
+ {n:5,k:'m5',t:'나만의 공간',h:'진짜 방이든 폰 속 공간이든. 폰 속 공간은 아이콘만 찍어도 돼요.',b:'여기엔 ___만 들어올 수 있어',req:1,f:'여기에 누가 들어오면 싫어? 언제는 괜찮아?'},
+ {n:6,k:'m6',t:'제일 편한 자리',h:'집이든 밖이든. 사람 얼굴은 찍지 않아요.',b:'여기서 나는 주로 ___해',req:1,f:'힘든 날에도 여기로 가? 거기서 누구랑 연락해?'},
+ {n:7,k:'m11',t:'잠들기 전 마지막으로 보는 것',h:'잠들기 직전 마지막으로 보는 화면이나 물건. 겉만 찍어도 돼요.',b:'잠들기 전 마지막으로 ___해',req:1,f:'잠이 안 오는 밤엔 뭐 해? 그때 누가 있으면 좋겠어, 아무도 없으면 좋겠어?'},
+ {n:8,k:'m10',t:'내가 챙기는 것',h:'반려동물, 식물, 가족의 물건, 게임 캐릭터… 내가 돌보거나 챙기는 것 하나.',b:'내가 안 챙기면 ___',req:1,f:'챙기는 건 귀찮아, 좋아? 누가 대신 챙겨 준다면?'},
+ {n:9,k:'m7',t:'진짜 내 물건',h:'“이건 진짜 내 거야” 싶은 물건 하나.',b:'이게 내 것이 된 건 ___ 때부터야',req:1,f:'이 물건이 너에 대해 기억하는 게 있다면? 잊어 줬으면 하는 건?'},
+ {n:10,k:'m8',t:'요즘 갖고 싶은 것',h:'물건, 가고 싶은 곳, 화면 캡처도 괜찮아요.',b:'___만 있으면 ___할 수 있어',req:1,f:'그 돈은 어떻게 마련할 것 같아? 받는 게 좋아, 버는 게 좋아?'},
+ {n:11,k:'m9',t:'요즘 주변에서 유행하는 것',h:'물건이나 화면 캡처.',b:'요즘 다들 ___해. 나는 ___',req:1,f:'너는 왜 하거나 안 해?'}
+];
+const MK=k=>MISSIONS.find(m=>m.k===k);
+const mlabel=k=>{const m=MK(k);return m?m.n+' '+m.t:(String(k).startsWith('free')?'자유 사진':k)};
+/* 마무리 질문 (미션을 다 한 뒤에만 보여 줌 — 로봇 질문이 앞의 답을 이끌지 않게) */
+const CLOSING=[
+ {k:'c-best',t:'가장 ‘나다운’ 사진 하나',pick:'photo',b:'왜 이게 제일 나다워?'},
+ {k:'c-robot-ok',t:'내 사진 중 로봇이 있어도 되는 자리 하나',pick:'photo+',b:'거기서 로봇이 뭘 하면 좋겠어?'},
+ {k:'c-robot-no',t:'내 사진 중 로봇이 절대 오면 안 되는 자리 하나',pick:'photo+',b:'왜 안 돼?'},
+ {k:'c-robot-mode',t:'그 로봇은 언제 오면 좋겠어?',pick:'mode',b:'한마디 더 (선택)'},
+ {k:'c-hidden',t:'찍으려다 안 찍은 사진이 있어?',pick:'yn',b:'무엇인지·왜인지 (말하고 싶을 때만)'},
+ {k:'c-more',t:'더 하고 싶은 말',pick:'',b:'뭐든 (선택)'}
+];
+const MODES={call:'부를 때만',auto:'알아서 와도 돼',depends:'상황에 따라 달라'};
+const YN={yes:'있어',no:'없어'};
+const AGES=['초등 고학년','중학생','고등학생','20대','30대','40대','50대','60대 이상'];
+const MINOR=['초등 고학년','중학생','고등학생'];
+const NOSAY='말하고 싶지 않음';
+const PROFILE=[
+ {k:'gender',t:'성별',o:['여성','남성','기타',NOSAY]},
+ {k:'living',t:'함께 사는 사람 (여러 개 골라도 돼요)',multi:1,o:['혼자','부모님','형제자매','배우자·파트너','자녀','조부모','친구·룸메이트','기숙사·기타',NOSAY]},
+ {k:'room',t:'내 방',o:['있어','같이 써','없어',NOSAY]},
+ {k:'work',t:'지금 하는 일',adult:1,o:['대학생·대학원생','직장인','자영업·프리랜서','주부·돌봄','구직·쉬는 중','은퇴','기타',NOSAY]},
+ {k:'teenChild',t:'초등 고학년~10대 자녀가 있어요?',adult:1,o:['있어','없어',NOSAY]}
+];
+const RULES=[
+ '사람 얼굴은 찍지 않아요 (나, 친구, 가족 모두). 손이나 뒷모습은 괜찮아요.',
+ '학교 이름, 명찰, 주소, 위치가 보이면 가리거나 찍지 않아요.',
+ '보여 주기 싫으면 겉만 찍어도 돼요. 해당하는 게 없으면 “없어”, 답하고 싶지 않으면 “건너뛸래”를 눌러요.',
+ '답은 글로 써도 되고, 🎙 말로 해도 돼요 (녹음은 선택). 말할 때 이름·학교·사는 곳은 말하지 않아요.',
+ '사진과 목소리는 연구자만 보고 듣고, 수업 리서치와 발표에만 써요 (목소리는 발표에 틀지 않아요). 과제가 끝나면 지워요. 이름은 받지 않아요.',
+ '그만두고 싶으면 언제든 연구자에게 내 코드만 알려 주세요. 올린 것을 모두 지워요.'
+];
+/* ---------- 언어 (ko / en): 저장값은 한국어 원문(코드처럼 씀), 화면만 번역 ---------- */
+const LANGS=[['ko','한국어'],['en','English'],['ja','日本語'],['zh','中文'],['es','Español']];
+let LANG=LANGS.some(l=>l[0]===window.PS_LANG)?window.PS_LANG:'ko';
+/* 나라: 저장값은 영어 이름, 화면 이름은 브라우저가 각 언어로 자동 번역(Intl) */
+const COUNTRIES=[['South Korea','KR'],['United States','US'],['United Kingdom','GB'],['Canada','CA'],['Australia','AU'],['New Zealand','NZ'],['Ireland','IE'],['Singapore','SG'],['Philippines','PH'],['India','IN'],['South Africa','ZA'],['Japan','JP'],['China','CN'],['Taiwan','TW'],['Hong Kong','HK'],['Spain','ES'],['Mexico','MX'],['Argentina','AR'],['Colombia','CO'],['Chile','CL'],['Peru','PE'],['Other','']];
+PROFILE.push({k:'country',t:'지금 사는 나라',country:1},{k:'grewUp',t:'주로 자란 나라',country:1});
+const EN={
+ missions:{
+  m1:{t:'My phone’s home screen',h:'A screenshot of your home screen. You can hide notification previews.',b:'The thing I tap most is ___'},
+  m2:{t:'Where I study or work',h:'Just as it usually is — no tidying up.',b:'The thing always next to me here is ___'},
+  m3:{t:'The thing I spend my time on',h:'One object you use for something that makes you lose track of time. Just the outside is fine.',b:'I use this to ___'},
+  m4:{t:'The AI I use most these days',h:'Just the app icon or start screen — no need to show conversations. If you don’t use any, tap “None”.',b:'I mostly use it when ___'},
+  m5:{t:'My own space',h:'A real room or a space inside your phone. For phone spaces, just the icon is fine.',b:'Only ___ can come in here'},
+  m6:{t:'The place I feel most at ease',h:'At home or outside. Please don’t include people’s faces.',b:'Here I mostly ___'},
+  m11:{t:'The last thing I look at before sleep',h:'The screen or object you look at right before falling asleep. Just the outside is fine.',b:'Before sleeping, the last thing I do is ___'},
+  m10:{t:'Something I look after',h:'A pet, a plant, a family member’s things, a game character… one thing you take care of.',b:'If I don’t look after it, ___'},
+  m7:{t:'Something that’s truly mine',h:'One object that feels “this is really mine”.',b:'It became mine when ___'},
+  m8:{t:'Something I want these days',h:'An object, a place you want to go, or a screenshot.',b:'If I had ___, I could ___'},
+  m9:{t:'What’s trending around me',h:'An object or a screenshot.',b:'Everyone’s into ___ these days. Me, ___'}
+ },
+ closing:{
+  'c-best':{t:'The one photo that feels most “me”',b:'Why is this the most “you”?'},
+  'c-robot-ok':{t:'From your photos, one place where a robot would be OK',b:'What would you want the robot to do there?'},
+  'c-robot-no':{t:'From your photos, one place a robot should never come',b:'Why not?'},
+  'c-robot-mode':{t:'When should that robot come?',b:'Anything to add (optional)'},
+  'c-hidden':{t:'Was there a photo you thought about taking but didn’t?',b:'What and why (only if you want to say)'},
+  'c-more':{t:'Anything else you’d like to say',b:'Anything (optional)'}
+ },
+ modes:{call:'Only when I call it',auto:'It can come on its own',depends:'It depends'},
+ yn:{yes:'Yes',no:'No'},
+ ages:{'초등 고학년':'Upper elementary (10–12)','중학생':'Middle school (13–15)','고등학생':'High school (16–18)','20대':'20s','30대':'30s','40대':'40s','50대':'50s','60대 이상':'60+'},
+ nosay:'Prefer not to say',
+ ptitle:{gender:'Gender',living:'Who you live with (choose any)',room:'Do you have your own room?',work:'What you do now',teenChild:'Do you have a child aged 10–19?',country:'Country you live in now',grewUp:'Country you mostly grew up in'},
+ opts:{'여성':'Woman','남성':'Man','기타':'Other','혼자':'Alone','부모님':'Parent(s)','형제자매':'Sibling(s)','배우자·파트너':'Spouse / partner','자녀':'Child(ren)','조부모':'Grandparent(s)','친구·룸메이트':'Friends / roommates','기숙사·기타':'Dorm / other','있어':'Yes','같이 써':'Shared','없어':'No','대학생·대학원생':'University student','직장인':'Employed','자영업·프리랜서':'Self-employed / freelance','주부·돌봄':'Homemaker / caregiver','구직·쉬는 중':'Looking for work / taking a break','은퇴':'Retired'},
+ rules:[
+  'Don’t include people’s faces (yours, friends’, family’s). Hands or backs are fine.',
+  'Cover or avoid school names, name tags, addresses or anything showing where you are.',
+  'If you’d rather not show something, just photograph the outside. If something doesn’t apply, tap “None”; if you’d rather not answer, tap “Skip”.',
+  'You can answer in writing or 🎙 by voice (voice is optional). Please don’t say your name, school or where you live.',
+  'Only the researcher sees your photos and hears your voice. They are used only for a university class research project and presentation (voice recordings are never played in public), and deleted when the project ends. We never ask your name.',
+  'You can stop any time — just tell the researcher your code and everything you sent will be deleted.'
+ ]
+};
+const KO_UI={kicker:'디자인 전략기획 · 리서치',title:'사진으로 보는 일상',invite_head:'[사진으로 보는 일상 — 포토서베이]',invite_intro:'안녕하세요! 세대마다 일상에서 무엇을 중요하게 여기는지(그리고 미래의 로봇에게 무엇을 바라는지) 조사하고 있어요. 사진 몇 장으로 도와주실 수 있을까요?',invite_link:'로그인도 이름도 필요 없어요. 이 링크만 열면 돼요 (10~15분):',invite_each:'미션마다 사진 1장 + 빈칸 한 줄(또는 🎙 말로). 답하기 싫은 건 “건너뛸래”.',invite_final:n=>`+ 마지막 질문 ${n}개`,invite_thanks:'고마워요!',loading:'불러오는 중…',start_title:'시작하기 전에',intro:'사진 몇 장을 찍어 올리고, 빈칸 한 줄을 쓰거나 🎙 말로 답하면 돼요. 로그인도 이름도 필요 없어요. 정답은 없고, 잘 찍을 필요도 없어요. 10~15분이면 돼요.',code_label:'내 코드 (이름 대신 — 그만두고 싶을 때 이 코드만 알려 주면 돼요)',age_label:'나이대',prof_note:'아래는 해석을 돕는 질문이에요. 모두 선택이고, “말하고 싶지 않음”을 골라도 돼요.',country_other:'나라 이름',consent:'위 안내를 읽었고, 사진과 답을 리서치에 쓰는 데 동의해요.',guardian:'보호자(부모님 등)에게도 이 조사에 대해 말하고 <b>허락</b>을 받았어요.',recontact:'(선택) 나중에 짧은 추가 인터뷰를 해도 괜찮아요. — 연락처는 받지 않아요. 끝에 나오는 코드를 연구자에게 알려 주면 돼요.',start_btn:'시작',save_fail:'저장하지 못했어요. 다시 눌러 주세요.',rec_uploading:'녹음 올리는 중…',rec_stop:'■ 멈추기 ',rec_again:'🎙 다시 녹음',rec_start:'🎙 말로 답하기',rec_done:'녹음 ✓',rec_file:'녹음 파일 올리기',rec_long:'녹음이 너무 길어요. 2분 안으로 다시 해 주세요.',rec_empty:'녹음이 비어 있어요. 다시 해 주세요.',rec_ok:'녹음을 올렸어요',rec_fail:'녹음을 올리지 못했어요. 다시 해 주세요.',rec_busy:'지금 녹음 중인 걸 먼저 멈춰 주세요',rec_blocked:'여기서는 바로 녹음이 안 돼요. 크롬·사파리로 열거나, 휴대폰 녹음 앱으로 녹음한 뒤 ‘녹음 파일 올리기’를 눌러 주세요.',skipped:'건너뜀',none:'없어',uploading:'올리는 중…',photo_done:'사진 올림 ✓',no_photo:'아직 사진이 없어요',surface_badge:'겉만 찍음',mission:'미션',change_photo:'사진 바꾸기',upload_photo:'사진 올리기',surface_btn:'겉만 찍었어',blank_ph:'빈칸만 짧게 — 또는 아래 🎙',none_btn:'없어',skip_btn:'건너뛸래',pick_hint:'위 미션에 사진을 올리면 여기서 고를 수 있어요. 지금은 아래에 글이나 말로 적어 주세요.',other_place:'여기 없는 곳',closing_title:'마지막 질문',closing_sub:'찍은 사진을 떠올리며 답해 주세요. 하나하나 “건너뛸래”를 눌러도 돼요.',thanks:c=>`<b>고마워요!</b> 내 코드는 <b>${c}</b>예요. 추가 인터뷰에 응하고 싶거나, 그만두고 지우고 싶을 때 이 코드만 연구자에게 알려 주세요.`,head_sub:'올린 사진과 녹음은 연구자만 보고 들어요. 이 기기에서 다시 열면 이어서 할 수 있어요.',progress_hint:'미션마다 사진, 한 줄, 🎙 중 하나만 해도 돼요. 해당 없으면 “없어”, 답하기 싫으면 “건너뛸래”.',free_title:'자유 사진',free_sub:'미션과 상관없이 나를 보여 주는 사진. 몇 장이든 괜찮아요.',free_ph:'이건 ___',add_photo:'+ 사진 추가',locked:(n,d,t)=>`미션을 다 하면 마지막 질문 ${n}개가 열려요 (${d}/${t}).`,go_closing:'지금 마지막 질문으로 가기',forget:c=>`다른 사람 기기라면 <button class="chip" id="forget">이 기기에서 내 진행 기록 지우기</button> (보낸 사진과 답은 연구자에게 남아요. 지우고 싶으면 코드 <b>${c}</b>를 연구자에게 알려 주세요.)`,saved:'저장했어요',save_err:'저장하지 못했어요',uploaded:'올렸어요',upload_err:'올리지 못했어요. 다시 해 주세요.',decode_err:'이 사진 형식은 열 수 없어요. 캡처하거나 JPG로 올려 주세요.',free_label:'자유 사진',required:'필수'};
+const EN_UI={kicker:'University design research · Photo survey',title:'Everyday life, in photos',invite_head:'[Everyday life, in photos — a photo survey]',invite_intro:'Hi! I’m a design PhD student in Korea researching what people of different ages value in everyday life (and what they’d want from future robots). Could you help by taking a few photos?',invite_link:'No login, no name — just open this link (about 10–15 minutes):',invite_each:'For each mission: 1 photo + one short line (or answer by voice). You can skip anything.',invite_final:n=>`+ ${n} final questions`,invite_thanks:'Thank you so much!',loading:'Loading…',start_title:'Before you start',intro:'Take a few photos, upload them, and fill in one short line — or answer 🎙 by voice. No login, no name needed. There are no right answers and the photos don’t need to be good. It takes about 10–15 minutes.',code_label:'Your code (instead of your name — if you want to stop, just tell the researcher this code)',age_label:'Age group',prof_note:'The questions below help us interpret your photos. All are optional, and you can choose “Prefer not to say”.',country_other:'Country name',consent:'I have read the information above and agree that my photos and answers can be used for this research.',guardian:'I am under 18, and I told a parent or guardian about this survey and got their <b>permission</b>.',recontact:'(Optional) I’m OK with a short follow-up interview later. — We don’t collect contact details; just give the researcher the code shown at the end.',start_btn:'Start',save_fail:'Couldn’t save. Please try again.',rec_uploading:'Uploading voice…',rec_stop:'■ Stop ',rec_again:'🎙 Record again',rec_start:'🎙 Answer by voice',rec_done:'Voice ✓',rec_file:'Upload a voice file',rec_long:'The recording is too long. Please keep it under 2 minutes.',rec_empty:'The recording is empty. Please try again.',rec_ok:'Voice uploaded',rec_fail:'Couldn’t upload the voice. Please try again.',rec_busy:'Please stop the current recording first',rec_blocked:'Recording isn’t available here. Open the link in Chrome or Safari, or record with your phone’s voice memo app and tap “Upload a voice file”.',skipped:'Skipped',none:'None',uploading:'Uploading…',photo_done:'Photo uploaded ✓',no_photo:'No photo yet',surface_badge:'Outside only',mission:'Mission',change_photo:'Change photo',upload_photo:'Upload photo',surface_btn:'Outside only',blank_ph:'Just the blank, briefly — or 🎙 below',none_btn:'None',skip_btn:'Skip',pick_hint:'Once you upload photos above, you can choose one here. For now, write or say it below.',other_place:'A place not in my photos',closing_title:'Final questions',closing_sub:'Think about the photos you took. You can “Skip” any of them.',thanks:c=>`<b>Thank you!</b> Your code is <b>${c}</b>. If you’d like a follow-up interview, or want to stop and delete everything, just tell the researcher this code.`,head_sub:'Only the researcher sees your photos and hears your voice. Open this link on the same device to continue later.',progress_hint:'For each mission, a photo, a line or 🎙 voice is enough. Doesn’t apply? “None”. Rather not answer? “Skip”.',free_title:'Free photos',free_sub:'Any photos that show who you are, regardless of the missions. As many as you like.',free_ph:'This is ___',add_photo:'+ Add photo',locked:(n,d,t)=>`The ${n} final questions open when you finish the missions (${d}/${t}).`,go_closing:'Go to the final questions now',forget:c=>`On someone else’s device? <button class="chip" id="forget">Clear my progress on this device</button> (What you sent stays with the researcher. To delete it, tell them your code <b>${c}</b>.)`,saved:'Saved',save_err:'Couldn’t save',uploaded:'Uploaded',upload_err:'Couldn’t upload. Please try again.',decode_err:'This photo format can’t be opened. Please take a screenshot or upload a JPG.',free_label:'Free photo',required:'required'};
+const JA={
+ missions:{
+  m1:{t:'スマホのホーム画面',h:'ホーム画面のスクリーンショット。通知のプレビューは隠してもOK。',b:'いちばんよく押すのは ___'},
+  m2:{t:'勉強や仕事をする場所',h:'片づけずに、いつものままで。',b:'ここでいつもそばにあるのは ___'},
+  m3:{t:'最近時間をかけていることの道具',h:'時間を忘れて夢中になることに使うモノをひとつ。外側だけでOK。',b:'これで ___する'},
+  m4:{t:'最近よく使うAI',h:'アプリのアイコンか最初の画面だけ。会話の中身は撮らなくてOK。使っていなければ「ない」。',b:'これはおもに ___ときに使う'},
+  m5:{t:'自分だけの場所',h:'本当の部屋でも、スマホの中の場所でも。スマホの中ならアイコンだけでOK。',b:'ここには ___だけが入れる'},
+  m6:{t:'いちばん落ち着く場所',h:'家でも外でも。人の顔は写さないでね。',b:'ここではたいてい ___している'},
+  m11:{t:'寝る前に最後に見るもの',h:'寝る直前に最後に見る画面やモノ。外側だけでOK。',b:'寝る前に最後に ___する'},
+  m10:{t:'自分が世話をしているもの',h:'ペット、植物、家族の持ち物、ゲームのキャラ… 自分が世話をしたり気にかけたりしているものをひとつ。',b:'自分が世話をしないと ___'},
+  m7:{t:'本当に自分のもの',h:'「これは本当に自分のもの」と思えるモノをひとつ。',b:'これが自分のものになったのは ___とき'},
+  m8:{t:'最近ほしいもの',h:'モノでも、行きたい場所でも、スクリーンショットでもOK。',b:'___があれば ___できる'},
+  m9:{t:'最近まわりで流行っているもの',h:'モノかスクリーンショット。',b:'最近みんな ___している。自分は ___'}
+ },
+ closing:{
+  'c-best':{t:'いちばん「自分らしい」写真をひとつ',b:'どうしてこれがいちばん自分らしい？'},
+  'c-robot-ok':{t:'自分の写真の中で、ロボットがいてもいい場所をひとつ',b:'そこでロボットに何をしてほしい？'},
+  'c-robot-no':{t:'自分の写真の中で、ロボットに絶対来てほしくない場所をひとつ',b:'どうしてダメ？'},
+  'c-robot-mode':{t:'そのロボットには、いつ来てほしい？',b:'ひとこと（任意）'},
+  'c-hidden':{t:'撮ろうと思ったけど撮らなかった写真はある？',b:'何か・なぜか（言いたいときだけ）'},
+  'c-more':{t:'ほかに言いたいこと',b:'なんでも（任意）'}
+ },
+ modes:{call:'呼んだときだけ',auto:'自分から来てもいい',depends:'場合による'},
+ yn:{yes:'ある',no:'ない'},
+ ages:{'초등 고학년':'小学校高学年（10〜12歳）','중학생':'中学生（13〜15歳）','고등학생':'高校生（16〜18歳）','20대':'20代','30대':'30代','40대':'40代','50대':'50代','60대 이상':'60代以上'},
+ nosay:'答えたくない',
+ ptitle:{gender:'性別',living:'一緒に住んでいる人（いくつでも）',room:'自分の部屋はある？',work:'いましていること',teenChild:'10〜19歳の子どもはいますか？',country:'いま住んでいる国',grewUp:'おもに育った国'},
+ opts:{'여성':'女性','남성':'男性','기타':'その他','혼자':'ひとり','부모님':'親','형제자매':'きょうだい','배우자·파트너':'配偶者・パートナー','자녀':'子ども','조부모':'祖父母','친구·룸메이트':'友だち・ルームメイト','기숙사·기타':'寮・その他','있어':'ある','같이 써':'共有','없어':'ない','대학생·대학원생':'大学生・大学院生','직장인':'会社員など','자영업·프리랜서':'自営業・フリーランス','주부·돌봄':'主婦・主夫・介護など','구직·쉬는 중':'求職中・休み中','은퇴':'退職'},
+ rules:[
+  '人の顔は写さないでね（自分・友だち・家族も）。手や後ろ姿はOK。',
+  '学校名、名札、住所、場所がわかるものは隠すか、写さないでね。',
+  '見せたくなければ外側だけ撮ってもOK。当てはまらなければ「ない」、答えたくなければ「スキップ」を押してね。',
+  '答えは文字でも🎙声でもOK（声は任意）。名前・学校・住んでいる場所は言わないでね。',
+  '写真と声は研究者だけが見て聞きます。大学の授業の研究と発表にだけ使い（声は発表で流しません）、課題が終わったら削除します。名前は聞きません。',
+  'やめたくなったらいつでも、研究者に自分のコードを伝えてね。送ったものはすべて削除します。'
+ ],
+ ui:{kicker:'大学デザイン研究・フォトサーベイ',title:'写真で見る毎日',loading:'読み込み中…',start_title:'はじめる前に',intro:'写真を何枚か撮ってアップして、空欄を一行うめるか🎙声で答えるだけ。ログインも名前もいりません。正解はないし、上手に撮らなくて大丈夫。10〜15分くらいです。',code_label:'自分のコード（名前のかわり。やめたいときはこのコードだけ伝えればOK）',age_label:'年代',prof_note:'下の質問は解釈の手がかりです。すべて任意で、「答えたくない」を選んでもOK。',country_other:'国名',consent:'上の説明を読み、写真と回答を研究に使うことに同意します。',guardian:'18歳未満なので、保護者（親など）にもこの調査について話して<b>許可</b>をもらいました。',recontact:'（任意）あとで短い追加インタビューをしてもいいです。— 連絡先は聞きません。最後に出るコードを研究者に伝えてね。',start_btn:'はじめる',save_fail:'保存できませんでした。もう一度押してください。',rec_uploading:'録音をアップ中…',rec_stop:'■ 止める ',rec_again:'🎙 もう一度録音',rec_start:'🎙 声で答える',rec_done:'録音 ✓',rec_file:'録音ファイルをアップ',rec_long:'録音が長すぎます。2分以内でもう一度お願いします。',rec_empty:'録音が空です。もう一度お願いします。',rec_ok:'録音をアップしました',rec_fail:'録音をアップできませんでした。もう一度お願いします。',rec_busy:'いまの録音を先に止めてください',rec_blocked:'ここではそのまま録音できません。ChromeかSafariで開くか、スマホのボイスメモで録音して「録音ファイルをアップ」を押してください。',skipped:'スキップ',none:'ない',uploading:'アップ中…',photo_done:'写真アップ済み ✓',no_photo:'まだ写真がありません',surface_badge:'外側だけ',mission:'ミッション',change_photo:'写真を変える',upload_photo:'写真をアップ',surface_btn:'外側だけ撮った',blank_ph:'空欄だけ短く — または下の🎙',none_btn:'ない',skip_btn:'スキップ',pick_hint:'上のミッションに写真をアップすると、ここで選べます。いまは下に文字か声で書いてね。',other_place:'ここにない場所',closing_title:'最後の質問',closing_sub:'撮った写真を思い浮かべて答えてね。どれも「スキップ」してOK。',thanks:c=>`<b>ありがとう！</b> あなたのコードは <b>${c}</b> です。追加インタビューに協力してくれる場合や、やめて削除したい場合は、このコードを研究者に伝えてね。`,head_sub:'アップした写真と録音は研究者だけが見て聞きます。同じ端末で開けば続きからできます。',progress_hint:'ミッションごとに、写真・一行・🎙のどれかひとつでOK。当てはまらなければ「ない」、答えたくなければ「スキップ」。',free_title:'自由な写真',free_sub:'ミッションに関係なく、自分を表す写真。何枚でもOK。',free_ph:'これは ___',add_photo:'+ 写真を追加',locked:(n,d,t)=>`ミッションを全部終えると最後の質問${n}つが開きます（${d}/${t}）。`,go_closing:'いま最後の質問へ進む',forget:c=>`ほかの人の端末なら <button class="chip" id="forget">この端末から自分の記録を消す</button>（送った写真と回答は研究者に残ります。削除したいときはコード <b>${c}</b> を研究者に伝えてね。）`,saved:'保存しました',save_err:'保存できませんでした',uploaded:'アップしました',upload_err:'アップできませんでした。もう一度お願いします。',decode_err:'この写真の形式は開けません。スクリーンショットかJPGでアップしてください。',free_label:'自由な写真',required:'必須',
+  invite_head:'【写真で見る毎日 — フォトサーベイ】',invite_intro:'こんにちは！韓国でデザインを研究している博士課程の学生です。いろいろな世代の人が日常で何を大切にしているか（そして未来のロボットに何を望むか）を調べています。写真を何枚か撮って協力してもらえませんか？',invite_link:'ログインも名前も不要。このリンクを開くだけ（10〜15分）：',invite_each:'ミッションごとに写真1枚＋短い一行（または声）。どれもスキップOK。',invite_final:n=>`＋最後の質問${n}つ`,invite_thanks:'ありがとうございます！'}
+};
+const ZH={
+ missions:{
+  m1:{t:'我的手机主屏幕',h:'主屏幕截图。通知预览可以遮住。',b:'我最常点的是 ___'},
+  m2:{t:'我学习或工作的地方',h:'不用整理，保持平时的样子。',b:'这里身边一定有的是 ___'},
+  m3:{t:'最近花时间的东西',h:'让你忘记时间的事情所用的一样东西。拍外观就可以。',b:'我用它来 ___'},
+  m4:{t:'最近常用的AI',h:'只拍应用图标或首页就好，不用拍对话内容。不用的话点“没有”。',b:'我主要在 ___ 的时候用它'},
+  m5:{t:'只属于我的空间',h:'真实的房间或手机里的空间都可以。手机里的空间拍图标就好。',b:'这里只有 ___ 可以进来'},
+  m6:{t:'让我最放松的地方',h:'家里或外面都可以。请不要拍到人脸。',b:'在这里我通常 ___'},
+  m11:{t:'睡前最后看的东西',h:'睡前最后看的屏幕或东西。拍外观就可以。',b:'睡前我最后会 ___'},
+  m10:{t:'我照顾的东西',h:'宠物、植物、家人的东西、游戏角色…… 你照顾或关心的一样东西。',b:'如果我不照顾它，___'},
+  m7:{t:'真正属于我的东西',h:'一样让你觉得“这真的是我的”的东西。',b:'它变成我的，是从 ___ 的时候开始'},
+  m8:{t:'最近想要的东西',h:'东西、想去的地方、截图都可以。',b:'只要有 ___，我就能 ___'},
+  m9:{t:'最近身边流行的东西',h:'东西或截图。',b:'最近大家都在 ___。我呢，___'}
+ },
+ closing:{
+  'c-best':{t:'最“像我”的一张照片',b:'为什么这张最像你？'},
+  'c-robot-ok':{t:'在你的照片里，选一个可以有机器人的地方',b:'你希望机器人在那里做什么？'},
+  'c-robot-no':{t:'在你的照片里，选一个机器人绝对不能来的地方',b:'为什么不行？'},
+  'c-robot-mode':{t:'你希望那个机器人什么时候来？',b:'补充一句（可选）'},
+  'c-hidden':{t:'有没有想拍但最后没拍的照片？',b:'是什么、为什么（想说的时候再说）'},
+  'c-more':{t:'还想说的话',b:'什么都可以（可选）'}
+ },
+ modes:{call:'只在我叫它的时候',auto:'可以自己过来',depends:'看情况'},
+ yn:{yes:'有',no:'没有'},
+ ages:{'초등 고학년':'小学高年级（10–12岁）','중학생':'初中生（13–15岁）','고등학생':'高中生（16–18岁）','20대':'20多岁','30대':'30多岁','40대':'40多岁','50대':'50多岁','60대 이상':'60岁以上'},
+ nosay:'不想说',
+ ptitle:{gender:'性别',living:'和谁一起住（可多选）',room:'你有自己的房间吗？',work:'现在在做什么',teenChild:'你有10–19岁的孩子吗？',country:'现在住在哪个国家',grewUp:'主要在哪个国家长大'},
+ opts:{'여성':'女','남성':'男','기타':'其他','혼자':'一个人','부모님':'父母','형제자매':'兄弟姐妹','배우자·파트너':'配偶／伴侣','자녀':'孩子','조부모':'祖父母','친구·룸메이트':'朋友／室友','기숙사·기타':'宿舍／其他','있어':'有','같이 써':'和别人共用','없어':'没有','대학생·대학원생':'大学生／研究生','직장인':'上班族','자영업·프리랜서':'自营业／自由职业','주부·돌봄':'家庭主妇（夫）／照护','구직·쉬는 중':'求职中／休息中','은퇴':'退休'},
+ rules:[
+  '请不要拍到人脸（自己、朋友、家人都不行）。手或背影可以。',
+  '学校名称、名牌、地址或能看出位置的东西，请遮住或不要拍。',
+  '不想给别人看的话，只拍外观也可以。不适用就点“没有”，不想回答就点“跳过”。',
+  '可以写字回答，也可以🎙用语音回答（语音可选）。请不要说出名字、学校或住的地方。',
+  '照片和声音只有研究者会看和听，只用于大学课程的研究和发表（声音不会在发表时播放），课程结束后删除。我们不会问你的名字。',
+  '想退出的话随时告诉研究者你的代码，你发送的所有内容都会被删除。'
+ ],
+ ui:{kicker:'大学设计研究 · 照片调查',title:'用照片看日常',loading:'加载中…',start_title:'开始之前',intro:'拍几张照片上传，填一行空白，或者🎙用语音回答就可以。不用登录，也不用名字。没有标准答案，照片也不用拍得好。大约10–15分钟。',code_label:'我的代码（代替名字——想退出时告诉研究者这个代码就行）',age_label:'年龄段',prof_note:'下面的问题帮助我们理解你的照片。全部可选，也可以选“不想说”。',country_other:'国家名称',consent:'我已阅读以上说明，同意我的照片和回答用于这项研究。',guardian:'我未满18岁，已经告诉父母或监护人这项调查并得到了<b>同意</b>。',recontact:'（可选）之后可以接受一次简短的补充访谈。——我们不收集联系方式，把最后显示的代码告诉研究者就行。',start_btn:'开始',save_fail:'没有保存成功，请再点一次。',rec_uploading:'正在上传录音…',rec_stop:'■ 停止 ',rec_again:'🎙 重新录音',rec_start:'🎙 用语音回答',rec_done:'录音 ✓',rec_file:'上传录音文件',rec_long:'录音太长了，请在2分钟内重新录。',rec_empty:'录音是空的，请再试一次。',rec_ok:'录音已上传',rec_fail:'录音上传失败，请再试一次。',rec_busy:'请先停止正在进行的录音',rec_blocked:'这里不能直接录音。请用Chrome或Safari打开，或用手机的录音应用录好后点“上传录音文件”。',skipped:'已跳过',none:'没有',uploading:'正在上传…',photo_done:'照片已上传 ✓',no_photo:'还没有照片',surface_badge:'只拍外观',mission:'任务',change_photo:'换照片',upload_photo:'上传照片',surface_btn:'只拍了外观',blank_ph:'简短填空——或用下面的🎙',none_btn:'没有',skip_btn:'跳过',pick_hint:'在上面的任务上传照片后，就可以在这里选择。现在请在下面用文字或语音回答。',other_place:'不在我照片里的地方',closing_title:'最后的问题',closing_sub:'回想一下你拍的照片再回答。每一题都可以“跳过”。',thanks:c=>`<b>谢谢你！</b> 你的代码是 <b>${c}</b>。如果愿意接受补充访谈，或者想退出并删除所有内容，把这个代码告诉研究者就行。`,head_sub:'上传的照片和录音只有研究者会看和听。在同一台设备上打开可以继续。',progress_hint:'每个任务做照片、一行字、🎙其中一个就可以。不适用点“没有”，不想回答点“跳过”。',free_title:'自由照片',free_sub:'和任务无关、能表现你自己的照片。几张都可以。',free_ph:'这是 ___',add_photo:'+ 添加照片',locked:(n,d,t)=>`完成所有任务后会打开最后的${n}个问题（${d}/${t}）。`,go_closing:'现在去最后的问题',forget:c=>`如果是别人的设备，<button class="chip" id="forget">清除这台设备上的我的记录</button>（已发送的照片和回答会留在研究者那里。想删除的话，把代码 <b>${c}</b> 告诉研究者。）`,saved:'已保存',save_err:'保存失败',uploaded:'已上传',upload_err:'上传失败，请再试一次。',decode_err:'这个照片格式打不开。请截图或上传JPG。',free_label:'自由照片',required:'必填',
+  invite_head:'【用照片看日常——照片调查】',invite_intro:'你好！我是在韩国读设计博士的学生，正在研究不同年龄的人在日常生活中重视什么（以及希望未来的机器人是什么样）。可以帮我拍几张照片吗？',invite_link:'不用登录、不用名字，打开这个链接就行（约10–15分钟）：',invite_each:'每个任务：1张照片＋一行简短的话（或语音）。任何题都可以跳过。',invite_final:n=>`＋最后${n}个问题`,invite_thanks:'非常感谢！'}
+};
+const ES={
+ missions:{
+  m1:{t:'La pantalla de inicio de mi móvil',h:'Una captura de tu pantalla de inicio. Puedes ocultar las notificaciones.',b:'Lo que más toco es ___'},
+  m2:{t:'Donde estudio o trabajo',h:'Tal como está siempre, sin ordenarlo.',b:'Lo que siempre tengo al lado aquí es ___'},
+  m3:{t:'El objeto de lo que más tiempo me ocupa',h:'Un objeto que usas para algo con lo que pierdes la noción del tiempo. Basta con el exterior.',b:'Con esto ___'},
+  m4:{t:'La IA que más uso últimamente',h:'Solo el icono de la app o la pantalla inicial; no hace falta mostrar conversaciones. Si no usas ninguna, toca “No tengo”.',b:'La uso sobre todo cuando ___'},
+  m5:{t:'Mi espacio propio',h:'Un cuarto de verdad o un espacio dentro del móvil. Si es del móvil, basta con el icono.',b:'Aquí solo puede entrar ___'},
+  m6:{t:'El lugar donde me siento más a gusto',h:'En casa o fuera. Por favor, sin caras de personas.',b:'Aquí normalmente ___'},
+  m11:{t:'Lo último que miro antes de dormir',h:'La pantalla u objeto que miras justo antes de dormirte. Basta con el exterior.',b:'Antes de dormir, lo último que hago es ___'},
+  m10:{t:'Algo que cuido',h:'Una mascota, una planta, cosas de tu familia, un personaje de juego… algo que cuidas o de lo que estás pendiente.',b:'Si no lo cuido, ___'},
+  m7:{t:'Algo que es de verdad mío',h:'Un objeto que sientes “esto es realmente mío”.',b:'Se volvió mío cuando ___'},
+  m8:{t:'Algo que quiero últimamente',h:'Un objeto, un lugar al que quieres ir o una captura.',b:'Si tuviera ___, podría ___'},
+  m9:{t:'Lo que está de moda a mi alrededor',h:'Un objeto o una captura.',b:'Últimamente todos ___. Yo, ___'}
+ },
+ closing:{
+  'c-best':{t:'La foto que más “te representa”',b:'¿Por qué es la que más te representa?'},
+  'c-robot-ok':{t:'De tus fotos, un lugar donde un robot estaría bien',b:'¿Qué te gustaría que hiciera el robot ahí?'},
+  'c-robot-no':{t:'De tus fotos, un lugar donde un robot nunca debería entrar',b:'¿Por qué no?'},
+  'c-robot-mode':{t:'¿Cuándo debería venir ese robot?',b:'Algo más (opcional)'},
+  'c-hidden':{t:'¿Hubo alguna foto que pensaste en hacer pero no hiciste?',b:'Qué y por qué (solo si quieres contarlo)'},
+  'c-more':{t:'Algo más que quieras decir',b:'Lo que sea (opcional)'}
+ },
+ modes:{call:'Solo cuando lo llame',auto:'Puede venir por su cuenta',depends:'Depende'},
+ yn:{yes:'Sí',no:'No'},
+ ages:{'초등 고학년':'Primaria, últimos cursos (10–12)','중학생':'Secundaria inicial (13–15)','고등학생':'Bachillerato / secundaria superior (16–18)','20대':'20–29','30대':'30–39','40대':'40–49','50대':'50–59','60대 이상':'60 o más'},
+ nosay:'Prefiero no decirlo',
+ ptitle:{gender:'Género',living:'Con quién vives (elige las que quieras)',room:'¿Tienes tu propio cuarto?',work:'A qué te dedicas ahora',teenChild:'¿Tienes hijos de 10 a 19 años?',country:'País donde vives ahora',grewUp:'País donde creciste principalmente'},
+ opts:{'여성':'Mujer','남성':'Hombre','기타':'Otro','혼자':'Solo/a','부모님':'Padre/madre','형제자매':'Hermanos/as','배우자·파트너':'Pareja / cónyuge','자녀':'Hijos/as','조부모':'Abuelos/as','친구·룸메이트':'Amigos / compañeros de piso','기숙사·기타':'Residencia / otro','있어':'Sí','같이 써':'Compartido','없어':'No','대학생·대학원생':'Estudiante universitario/a','직장인':'Empleado/a','자영업·프리랜서':'Autónomo/a / freelance','주부·돌봄':'Tareas del hogar / cuidados','구직·쉬는 중':'Buscando trabajo / en pausa','은퇴':'Jubilado/a'},
+ rules:[
+  'No incluyas caras de personas (ni la tuya, ni de amigos, ni de familia). Manos o espaldas están bien.',
+  'Tapa o evita nombres de escuelas, gafetes, direcciones o cualquier cosa que muestre dónde estás.',
+  'Si prefieres no mostrar algo, fotografía solo el exterior. Si algo no aplica, toca “No tengo”; si prefieres no responder, toca “Saltar”.',
+  'Puedes responder por escrito o 🎙 con tu voz (la voz es opcional). No digas tu nombre, tu escuela ni dónde vives.',
+  'Solo la investigadora ve tus fotos y escucha tu voz. Se usan únicamente para un proyecto de investigación y una presentación de una clase universitaria (las grabaciones nunca se reproducen en público) y se borran al terminar el proyecto. Nunca te pedimos tu nombre.',
+  'Puedes dejarlo cuando quieras: solo dile tu código a la investigadora y se borrará todo lo que enviaste.'
+ ],
+ ui:{kicker:'Investigación de diseño universitaria · Encuesta con fotos',title:'La vida diaria, en fotos',loading:'Cargando…',start_title:'Antes de empezar',intro:'Haz algunas fotos, súbelas y completa una línea corta — o responde 🎙 con tu voz. Sin registro y sin nombre. No hay respuestas correctas y las fotos no tienen que ser buenas. Lleva unos 10–15 minutos.',code_label:'Tu código (en lugar de tu nombre — si quieres dejarlo, solo dile este código a la investigadora)',age_label:'Grupo de edad',prof_note:'Las preguntas de abajo nos ayudan a interpretar tus fotos. Todas son opcionales y puedes elegir “Prefiero no decirlo”.',country_other:'Nombre del país',consent:'He leído la información de arriba y acepto que mis fotos y respuestas se usen para esta investigación.',guardian:'Tengo menos de 18 años, le conté esta encuesta a mi madre, padre o tutor y tengo su <b>permiso</b>.',recontact:'(Opcional) Acepto una breve entrevista más adelante. — No pedimos datos de contacto; solo dale a la investigadora el código que aparece al final.',start_btn:'Empezar',save_fail:'No se pudo guardar. Inténtalo de nuevo.',rec_uploading:'Subiendo audio…',rec_stop:'■ Parar ',rec_again:'🎙 Grabar de nuevo',rec_start:'🎙 Responder con la voz',rec_done:'Audio ✓',rec_file:'Subir un archivo de audio',rec_long:'La grabación es muy larga. Que dure menos de 2 minutos, por favor.',rec_empty:'La grabación está vacía. Inténtalo de nuevo.',rec_ok:'Audio subido',rec_fail:'No se pudo subir el audio. Inténtalo de nuevo.',rec_busy:'Primero detén la grabación actual',rec_blocked:'Aquí no se puede grabar directamente. Abre el enlace en Chrome o Safari, o graba con la app de notas de voz del móvil y toca “Subir un archivo de audio”.',skipped:'Saltado',none:'No tengo',uploading:'Subiendo…',photo_done:'Foto subida ✓',no_photo:'Aún no hay foto',surface_badge:'Solo el exterior',mission:'Misión',change_photo:'Cambiar foto',upload_photo:'Subir foto',surface_btn:'Solo el exterior',blank_ph:'Solo el espacio en blanco, breve — o 🎙 abajo',none_btn:'No tengo',skip_btn:'Saltar',pick_hint:'Cuando subas fotos en las misiones de arriba, podrás elegir una aquí. Por ahora, escríbelo o dilo abajo.',other_place:'Un lugar que no está en mis fotos',closing_title:'Preguntas finales',closing_sub:'Piensa en las fotos que hiciste. Puedes “Saltar” cualquiera.',thanks:c=>`<b>¡Gracias!</b> Tu código es <b>${c}</b>. Si quieres una entrevista breve, o dejarlo y borrar todo, solo dile este código a la investigadora.`,head_sub:'Solo la investigadora ve tus fotos y escucha tu voz. Abre este enlace en el mismo dispositivo para continuar después.',progress_hint:'En cada misión basta con una foto, una línea o 🎙 voz. ¿No aplica? “No tengo”. ¿Prefieres no responder? “Saltar”.',free_title:'Fotos libres',free_sub:'Cualquier foto que muestre quién eres, aparte de las misiones. Las que quieras.',free_ph:'Esto es ___',add_photo:'+ Añadir foto',locked:(n,d,t)=>`Las ${n} preguntas finales se abren al terminar las misiones (${d}/${t}).`,go_closing:'Ir a las preguntas finales ahora',forget:c=>`¿Es el dispositivo de otra persona? <button class="chip" id="forget">Borrar mi progreso en este dispositivo</button> (Lo que enviaste se queda con la investigadora. Para borrarlo, dile tu código <b>${c}</b>.)`,saved:'Guardado',save_err:'No se pudo guardar',uploaded:'Subido',upload_err:'No se pudo subir. Inténtalo de nuevo.',decode_err:'No se puede abrir este formato de foto. Haz una captura o sube un JPG.',free_label:'Foto libre',required:'obligatorio',
+  invite_head:'[La vida diaria, en fotos — encuesta con fotos]',invite_intro:'¡Hola! Soy estudiante de doctorado en diseño en Corea e investigo qué valoran en su vida diaria personas de distintas edades (y qué esperarían de los robots del futuro). ¿Me ayudas haciendo algunas fotos?',invite_link:'Sin registro y sin nombre: solo abre este enlace (unos 10–15 minutos):',invite_each:'En cada misión: 1 foto + una línea corta (o tu voz). Puedes saltar lo que quieras.',invite_final:n=>`+ ${n} preguntas finales`,invite_thanks:'¡Muchas gracias!'}
+};
+EN.ui=EN_UI;
+const I18N={en:EN,ja:JA,zh:ZH,es:ES};
+const L_=()=>I18N[LANG];
+const U=k=>LANG==='ko'?KO_UI[k]:(L_().ui[k]!==undefined?L_().ui[k]:EN_UI[k]);
+const tr=v=>LANG==='ko'?v:(v===NOSAY?L_().nosay:(L_().ages[v]||L_().opts[v]||v));
+const _dn={};
+function cName(en,lang){lang=lang||LANG;const c=COUNTRIES.find(x=>x[0]===en);if(!c)return en;
+ if(en==='Other')return ({ko:'기타 (직접 입력)',en:'Other (type it)',ja:'その他（入力）',zh:'其他（自己填写）',es:'Otro (escríbelo)'})[lang];
+ try{const k=lang==='zh'?'zh-CN':lang;_dn[k]=_dn[k]||new Intl.DisplayNames([k],{type:'region'});return _dn[k].of(c[1])||en}catch(e){return en}}
+const mT=(m,f)=>LANG==='ko'?m[f]:L_().missions[m.k][f];
+const cT=(c,f)=>LANG==='ko'?c[f]:L_().closing[c.k][f];
+const pT=q=>LANG==='ko'?q.t:L_().ptitle[q.k];
+const modeL=v=>LANG==='ko'?MODES[v]:L_().modes[v];
+const ynL=v=>LANG==='ko'?YN[v]:L_().yn[v];
+const rulesL=()=>LANG==='ko'?RULES:L_().rules;
+/* 초대문 (연구자 화면에서 복사) */
+function inviteText(lang,url){const keep=LANG;LANG=lang;try{const u=url?url+(url.includes('?')?'&':'?')+'lang='+lang:'';
+ return `${U('invite_head')}\n${U('invite_intro')}\n\n${U('invite_link')}\n${u}\n\n${U('invite_each')}\n${rulesL().map(r=>'· '+r).join('\n')}\n\n${MISSIONS.map(m=>m.n+'. '+mT(m,'t')).join('\n')}\n${U('invite_final')(CLOSING.length)}\n\n${U('invite_thanks')}`}finally{LANG=keep}}
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeImg=u=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(u))?u:'';
+let _tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),2800)}
+function run(fn,...args){
+ if(window.PS_API)return fetch(window.PS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
+  .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.err||'error');return j.data});
+ return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args))}
+/* 사진 줄이기: 캔버스로 다시 그려 메타데이터(위치정보 포함)를 지운다 */
+async function loadBmp(file){
+ try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}
+ return await new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'))};i.src=u});
+}
+function toJpeg(bmp,max,q){const W=bmp.width,H=bmp.height,k=Math.min(1,max/Math.max(W,H));const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+async function prepare(file){const b=await loadBmp(file);return{full:toJpeg(b,1600,.85),thumb:toJpeg(b,320,.7)}}
+/* 녹음: 브라우저에서 바로 녹음, 안 되면 휴대폰 녹음 파일을 올리게 한다 */
+const MAX_REC=120;
+function pickMime(){const c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'];if(!window.MediaRecorder)return null;for(const m of c){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ''}
+async function startRec(onTick,onStop){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||pickMime()===null)throw new Error('norec');
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ const mime=pickMime();const mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+ const chunks=[];const t0=Date.now();let iv;
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ mr.onstop=()=>{clearInterval(iv);stream.getTracks().forEach(t=>t.stop());onStop(new Blob(chunks,{type:mr.mimeType||mime||'audio/webm'}),Math.round((Date.now()-t0)/1000))};
+ mr.start(1000);iv=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);onTick(s);if(s>=MAX_REC)mr.stop()},500);
+ return mr;
+}
+function blobToDataUrl(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)})}
+function fixAudioType(file){if(file.type&&/^audio\//.test(file.type))return file;const n=(file.name||'').toLowerCase();const t=/\.(m4a|mp4|aac)$/.test(n)?'audio/mp4':/\.mp3$/.test(n)?'audio/mpeg':/\.wav$/.test(n)?'audio/wav':/\.ogg$/.test(n)?'audio/ogg':'audio/webm';return new Blob([file],{type:t})}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+</script>
+
+</head><body>
+<div class="wrap" style="max-width:980px">
+ <div class="row" style="justify-content:space-between;align-items:flex-start">
+  <div><p class="small" style="margin:0 0 6px" id="kicker"></p><h1 style="margin-bottom:18px" id="title"></h1></div>
+  <div class="chips" role="group" aria-label="Language" id="langs"></div>
+ </div>
+ <main id="app"><div class="empty">…</div></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const SRC=window.PS_SRC||'';
+const app=$('#app');
+const LS='ps_id';
+let id=null,me={answers:{}},busy=new Set(),preview={},vprev={},rec=null,showClosing=false,inOnboarding=false,obState=null;
+try{id=localStorage.getItem(LS)}catch(e){}
+const A=k=>me.answers[k]=me.answers[k]||{};
+function chrome_(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;$('#kicker').textContent=U('kicker');$('#title').textContent=U('title');
+ document.title=U('title');$('#langs').innerHTML=LANGS.map(([c,l])=>`<button class="chip" data-lang="${c}" lang="${c}" aria-pressed="${c===LANG}">${l}</button>`).join('')}
+
+/* ---------- 시작 ---------- */
+function onboarding(){
+ inOnboarding=true;
+ const st=obState||(obState={code:'P-'+Math.random().toString(36).slice(2,6).toUpperCase(),age:'',prof:{country:LANG==='ko'?'South Korea':''},other:{},c1:false,c2:false,c3:false});
+ const adult=st.age&&!MINOR.includes(st.age);
+ const countrySel=q=>{const v=st.prof[q.k]||'';const isOther=v&&!COUNTRIES.some(c=>c[0]===v)&&v!==NOSAY;
+  return `<select data-ck="${q.k}" style="max-width:320px"><option value="">—</option>${COUNTRIES.map(([en])=>`<option value="${esc(en)}"${(isOther?en==='Other':v===en)?' selected':''}>${esc(cName(en))}</option>`).join('')}<option value="${esc(NOSAY)}"${v===NOSAY?' selected':''}>${esc(tr(NOSAY))}</option></select>
+  ${isOther||v==='Other'?`<input type="text" data-co="${q.k}" maxlength="40" placeholder="${esc(U('country_other'))}" value="${esc(isOther?v:'')}" style="max-width:320px;margin-top:6px">`:''}`};
+ app.innerHTML=`<section class="panel">
+ <h2>${U('start_title')}</h2>
+ <p class="sub">${U('intro')}</p>
+ <div class="note" style="margin:14px 0">${rulesL().map(r=>`<p style="margin:4px 0">· ${esc(r)}</p>`).join('')}</div>
+ <form id="ob">
+  <label class="small" for="ob-code">${U('code_label')}</label>
+  <input type="text" id="ob-code" value="${esc(st.code)}" maxlength="20">
+  <div class="q"><p class="small">${U('age_label')} <b style="color:var(--risk)">*</b></p>
+  <div class="chips" id="ob-age">${AGES.map(a=>`<button type="button" class="chip" aria-pressed="${st.age===a}" data-age="${esc(a)}">${esc(tr(a))}</button>`).join('')}</div></div>
+  ${st.age?`<p class="small" style="margin:18px 0 0">${U('prof_note')}</p>`+PROFILE.filter(q=>!q.adult||adult).map(q=>`<div class="q"><p class="small">${esc(pT(q))}</p>${q.country?countrySel(q):`<div class="chips" data-pk="${q.k}">${q.o.map(o=>`<button type="button" class="chip${o===NOSAY?' skip':''}" data-pv="${esc(o)}" aria-pressed="${q.multi?(st.prof[q.k]||[]).includes(o):st.prof[q.k]===o}">${esc(tr(o))}</button>`).join('')}</div>`}</div>`).join(''):''}
+  <label class="chk" style="margin-top:10px"><input type="checkbox" id="c1"${st.c1?' checked':''}><span>${U('consent')} <b style="color:var(--risk)">*</b></span></label>
+  <label class="chk${MINOR.includes(st.age)?'':' hide'}" id="g"><input type="checkbox" id="c2"${st.c2?' checked':''}><span>${U('guardian')} <b style="color:var(--risk)">*</b></span></label>
+  <label class="chk"><input type="checkbox" id="c3"${st.c3?' checked':''}><span>${U('recontact')}</span></label>
+  <button class="btn" id="go" style="margin-top:8px">${U('start_btn')}</button>
+ </form></section>`;
+ const chk=()=>{st.code=$('#ob-code').value;st.c1=$('#c1').checked;st.c2=$('#c2').checked;st.c3=$('#c3').checked;const minor=MINOR.includes(st.age);$('#go').disabled=!(st.age&&st.code.trim()&&st.c1&&(!minor||st.c2))};
+ chk();
+ $('#ob-age').onclick=e=>{const b=e.target.closest('[data-age]');if(!b)return;st.age=b.dataset.age;onboarding()};
+ app.querySelectorAll('[data-pk]').forEach(el=>el.onclick=e=>{const b=e.target.closest('[data-pv]');if(!b)return;const k=el.dataset.pk,v=b.dataset.pv,q=PROFILE.find(x=>x.k===k);
+  if(q.multi){let a=st.prof[k]||[];if(v===NOSAY)a=a.includes(v)?[]:[v];else{a=a.filter(x=>x!==NOSAY);a=a.includes(v)?a.filter(x=>x!==v):[...a,v]}st.prof[k]=a}
+  else st.prof[k]=st.prof[k]===v?'':v;onboarding()});
+ app.querySelectorAll('[data-ck]').forEach(el=>el.onchange=()=>{st.prof[el.dataset.ck]=el.value;onboarding()});
+ app.querySelectorAll('[data-co]').forEach(el=>el.oninput=()=>{st.prof[el.dataset.co]=el.value.trim()||'Other'});
+ $('#ob').oninput=chk;$('#ob').onchange=chk;
+ $('#ob').onsubmit=async e=>{e.preventDefault();chk();if($('#go').disabled)return;$('#go').disabled=true;
+  const code=st.code.trim();const prof={...st.prof};for(const k of ['country','grewUp'])if(prof[k]==='Other')prof[k]='Other';
+  try{id=await run('register',{code,age:st.age,consent:true,guardian:st.c2,recontact:st.c3,profile:prof,src:SRC,lang:LANG});
+   try{localStorage.setItem(LS,id)}catch(x){}
+   me={code,age:st.age,answers:{}};inOnboarding=false;obState=null;page();scrollTo(0,0)}catch(err){toast(U('save_fail'));$('#go').disabled=false}};
+}
+
+/* ---------- 녹음 버튼 ---------- */
+function voiceBtn(k){
+ const x=me.answers[k]||{};const on=rec&&rec.k===k;const has=x.hasAudio||vprev[k];
+ return `<div class="row"><button class="rec${on?' on':''}" data-rec="${k}">${busy.has('a'+k)?U('rec_uploading'):on?U('rec_stop')+mmss(rec.sec||0):has?U('rec_again'):U('rec_start')}</button>
+ ${has&&!on?`<span class="small">${U('rec_done')}${x.audioSec?' '+mmss(x.audioSec):''}</span>`:''}
+ <label class="small" style="text-decoration:underline;cursor:pointer;min-height:44px;display:inline-flex;align-items:center">${U('rec_file')}<input type="file" accept="${ACC_A}" class="hide" data-audio="${k}"></label></div>
+ ${vprev[k]?`<audio controls src="${vprev[k]}"></audio>`:''}`;
+}
+async function sendAudio(k,blob,sec){
+ if(blob.size>12*1024*1024){toast(U('rec_long'));return}
+ if(blob.size<500){toast(U('rec_empty'));return}
+ busy.add('a'+k);page();
+ try{const d=await blobToDataUrl(blob);await run('uploadAudio',id,k,d,sec);const x=A(k);x.hasAudio=true;x.skip=false;x.audioSec=sec||'';vprev[k]=URL.createObjectURL(blob);toast(U('rec_ok'))}
+ catch(err){toast(U('rec_fail'))}
+ busy.delete('a'+k);page();
+}
+
+/* ---------- 미션 카드 ---------- */
+function card(m){
+ const x=me.answers[m.k]||{};const pv=preview[m.k]||safeImg(x.thumb);
+ const shot=x.skip?`<span class="none">${U('skipped')}</span>`:x.none?`<span class="none">${U('none')}</span>`:busy.has(m.k)?`<span class="ph">${U('uploading')}</span>`:pv?`<img src="${pv}" alt="${esc(mT(m,'t'))}">`:x.hasPhoto?`<span class="ph">${U('photo_done')}</span>`:`<span class="ph">${U('no_photo')}</span>`;
+ return `<article class="card"><div class="shot">${shot}${x.surface?`<span class="badge">${U('surface_badge')}</span>`:''}</div>
+ <div class="body"><div><span class="mnum">${U('mission')} ${m.n}</span><h3>${esc(mT(m,'t'))}</h3><p class="small" style="margin:4px 0 0">${esc(mT(m,'h'))}</p></div>
+ <div class="row"><label class="btn ghost">${x.hasPhoto||pv?U('change_photo'):U('upload_photo')}<input type="file" accept="${ACC_I}" class="hide" data-file="${m.k}"></label>
+ <button class="chip" data-t="surface" data-k="${m.k}" aria-pressed="${!!x.surface}">${U('surface_btn')}</button></div>
+ <label class="small" for="t-${m.k}">“${esc(mT(m,'b'))}”</label>
+ <input type="text" id="t-${m.k}" data-k="${m.k}" maxlength="300" placeholder="${esc(U('blank_ph'))}" value="${esc(x.answer||'')}">
+ ${voiceBtn(m.k)}
+ <div class="row"><button class="chip" data-t="none" data-k="${m.k}" aria-pressed="${!!x.none}">${U('none_btn')}</button><button class="chip skip" data-t="skip" data-k="${m.k}" aria-pressed="${!!x.skip}">${U('skip_btn')}</button></div></div></article>`;
+}
+const isDone=x=>x&&(x.hasPhoto||x.none||x.skip||x.hasAudio||(x.answer&&String(x.answer).trim()));
+function done(){return MISSIONS.filter(m=>isDone(me.answers[m.k])).length}
+
+/* ---------- 마무리 질문 ---------- */
+function photoChoices(k,plus){
+ const x=me.answers[k]||{};
+ const opts=MISSIONS.filter(m=>{const a=me.answers[m.k];return a&&(a.hasPhoto||preview[m.k])}).map(m=>[m.k,m.n+'. '+mT(m,'t')]);
+ if(plus)opts.push(['other',U('other_place')]);
+ if(!opts.length)return `<p class="small">${U('pick_hint')}</p>`;
+ return `<div class="chips">${opts.map(([v,l])=>`<button class="chip" data-pick="${v}" data-ck2="${k}" aria-pressed="${x.pick===v}">${esc(l)}</button>`).join('')}</div>`;
+}
+function closingBlock(){
+ return `<section class="panel" id="closing" style="margin-top:16px"><h2>${U('closing_title')} (${CLOSING.length})</h2><p class="small" style="margin-top:-4px">${U('closing_sub')}</p>
+ ${CLOSING.map((c,i)=>{const x=me.answers[c.k]||{};
+  const chipsOf=(obj,lab)=>`<div class="chips">${Object.keys(obj).map(v=>`<button class="chip" data-pick="${v}" data-ck2="${c.k}" aria-pressed="${x.pick===v}">${esc(lab(v))}</button>`).join('')}</div>`;
+  const picker=c.pick==='photo'?photoChoices(c.k,false):c.pick==='photo+'?photoChoices(c.k,true):c.pick==='mode'?chipsOf(MODES,modeL):c.pick==='yn'?chipsOf(YN,ynL):'';
+  return `<div class="q" style="padding-top:14px;border-top:1px solid var(--rule)"><p><b>${i+1}. ${esc(cT(c,'t'))}</b></p>${picker}
+  <input type="text" data-k="${c.k}" maxlength="300" placeholder="${esc(cT(c,'b'))}" value="${esc(x.answer||'')}" style="margin-top:8px">
+  ${voiceBtn(c.k)}<div class="row"><button class="chip skip" data-t="skip" data-k="${c.k}" aria-pressed="${!!x.skip}">${U('skip_btn')}</button></div></div>`}).join('')}
+ <div class="note" style="margin-top:18px"><p style="margin:0">${U('thanks')(esc(me.code))}</p></div></section>`;
+}
+
+/* ---------- 화면 ---------- */
+function page(){
+ chrome_();
+ const n=done(),T=MISSIONS.length;
+ if(n>=T)showClosing=true;
+ const free=Object.keys(me.answers).filter(k=>k.startsWith('free-'));
+ app.innerHTML=`<section class="panel" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(me.code)} · ${esc(tr(me.age))}</h2><p class="small" style="margin:4px 0 0">${U('head_sub')}</p></div><b>${n} / ${T}</b></div>
+ <div class="progress" style="margin-top:12px"><i style="width:${n/T*100}%"></i></div>
+ <p class="small" style="margin:10px 0 0">${U('progress_hint')}</p></section>
+ <div class="grid">${MISSIONS.map(card).join('')}</div>
+ <section class="panel" style="margin-top:16px"><h2>${U('free_title')}</h2><p class="small" style="margin-top:-4px">${U('free_sub')}</p>
+ <div class="grid" style="margin-top:10px">${free.map(k=>{const x=me.answers[k];const pv=preview[k]||safeImg(x.thumb);return `<article class="card"><div class="shot">${pv?`<img src="${pv}" alt="${esc(U('free_label'))}">`:`<span class="ph">${U('photo_done')}</span>`}</div><div class="body"><input type="text" data-k="${k}" maxlength="300" placeholder="${esc(U('free_ph'))}" value="${esc(x.answer||'')}">${voiceBtn(k)}</div></article>`}).join('')}
+ <label class="card" style="cursor:pointer;justify-content:center;align-items:center;min-height:150px;border-style:dashed"><span class="sub">${busy.has('free')?U('uploading'):U('add_photo')}</span><input type="file" accept="${ACC_I}" class="hide" data-file="free"></label></div></section>
+ ${showClosing?closingBlock():`<section class="panel" style="margin-top:16px;text-align:center"><p class="sub" style="margin:0 0 10px">${U('locked')(CLOSING.length,n,T)}</p><button class="btn ghost" id="openC">${U('go_closing')}</button></section>`}
+ <p class="small" style="margin-top:18px">${U('forget')(esc(me.code))}</p>`;
+}
+
+document.addEventListener('click',e=>{const l=e.target.closest('[data-lang]');if(!l)return;LANG=l.dataset.lang;try{localStorage.setItem('ps_lang',LANG)}catch(x){}chrome_();if(inOnboarding||!id)onboarding();else page()});
+app.addEventListener('click',async e=>{
+ const r=e.target.closest('[data-rec]');
+ if(r){const k=r.dataset.rec;
+  if(rec&&rec.k===k){rec.mr.stop();return}
+  if(rec){toast(U('rec_busy'));return}
+  try{rec={k,sec:0};rec.mr=await startRec(s=>{if(!rec)return;rec.sec=s;const b=document.querySelector(`[data-rec="${k}"]`);if(b)b.textContent=U('rec_stop')+mmss(s)},(blob,sec)=>{rec=null;sendAudio(k,blob,sec)});page()}
+  catch(err){rec=null;page();toast(U('rec_blocked'))}
+  return}
+ const p=e.target.closest('[data-pick]');
+ if(p){const k=p.dataset.ck2,x=A(k),v=x.pick===p.dataset.pick?'':p.dataset.pick;
+  try{await run('saveAnswer',id,k,{pick:v,skip:false});x.pick=v;x.skip=false;page()}catch(err){toast(U('save_err'))}return}
+ const b=e.target.closest('[data-t]');
+ if(b){const k=b.dataset.k,f=b.dataset.t,x=A(k);const v=!x[f];const ch={[f]:v};if(v&&f==='skip')ch.none=false;if(v&&f==='none')ch.skip=false;
+  try{await run('saveAnswer',id,k,ch);Object.assign(x,ch);page()}catch(err){toast(U('save_err'))}return}
+ if(e.target.id==='openC'){showClosing=true;page();const c=$('#closing');if(c)c.scrollIntoView({behavior:'smooth'});return}
+ if(e.target.id==='forget'){try{localStorage.removeItem(LS)}catch(x){}id=null;onboarding()}
+});
+app.addEventListener('change',async e=>{
+ if(inOnboarding)return;
+ const t=e.target;
+ if(t.matches('input[type=text][data-k]')){const k=t.dataset.k;try{await run('saveAnswer',id,k,{answer:t.value,skip:false});const x=A(k);x.answer=t.value;x.skip=false;toast(U('saved'))}catch(err){toast(U('save_err'))}return}
+ if(t.dataset.audio){const k=t.dataset.audio,f=t.files&&t.files[0];if(!f)return;let sec='';
+  try{sec=await new Promise(res=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>res(isFinite(a.duration)?Math.round(a.duration):'');a.onerror=()=>res('');a.src=URL.createObjectURL(f);setTimeout(()=>res(''),3000)})}catch(x){}
+  sendAudio(k,fixAudioType(f),sec);return}
+ if(t.dataset.file){const k=t.dataset.file,file=t.files&&t.files[0];if(!file)return;
+  busy.add(k);page();
+  try{const p=await prepare(file);const key=await run('uploadPhoto',id,k,p.full,p.thumb);
+   const x=A(key);x.hasPhoto=true;x.none=false;x.skip=false;preview[key]=p.thumb;toast(U('uploaded'))}
+  catch(err){toast(String(err&&err.message||'').includes('decode')?U('decode_err'):U('upload_err'))}
+  busy.delete(k);page()}
+});
+chrome_();
+(async()=>{
+ if(!id){onboarding();return}
+ try{me=await run('getMine',id);if(CLOSING.some(c=>me.answers[c.k]))showClosing=true;page()}catch(err){try{localStorage.removeItem(LS)}catch(x){}id=null;onboarding()}
+})();
+}
+</script>
+</body></html>
